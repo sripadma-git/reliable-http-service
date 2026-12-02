@@ -5,9 +5,12 @@ A small Flask HTTP service that exposes a service information endpoint and a hea
 ## Architecture
 
 ```text
-HTTP client ──> web service (Gunicorn) ──> Flask routes
-                         ▲
-                         └── Docker health check requests /health
++--------------+      +------------------------+      +-------------+
+| HTTP client  | ---> | web service (Gunicorn) | ---> | Flask routes|
++--------------+      +------------------------+      +-------------+
+                              ^
+                              |
+                  Docker health check (/health)
 ```
 
 The Flask application defines both routes. When containerized, Gunicorn serves the Flask WSGI application. Compose runs one `web` container and periodically checks its `/health` endpoint.
@@ -26,16 +29,16 @@ Dependencies are listed in `requirements.txt` and are currently not version-pinn
 
 ```text
 .
-├── app/
-│   ├── __init__.py
-│   └── main.py
-├── tests/
-│   └── test_app.py
-├── .dockerignore
-├── Dockerfile
-├── compose.yaml
-├── README.md
-└── requirements.txt
+|-- app/
+|   |-- __init__.py
+|   `-- main.py
+|-- tests/
+|   `-- test_app.py
+|-- .dockerignore
+|-- Dockerfile
+|-- compose.yaml
+|-- README.md
+`-- requirements.txt
 ```
 
 ## Prerequisites
@@ -150,7 +153,6 @@ The Compose service uses `restart: unless-stopped`. Docker restarts the containe
 - The service has no authentication, TLS termination, persistent storage, or application-specific metrics.
 - `PORT` configures only direct Python startup. The container's Gunicorn command and Compose port mapping are fixed to port `5000`.
 - Dependency versions are not pinned, so future builds may install different releases.
-- The current container logs include a Gunicorn control-server permission error for `/.gunicorn`; the container nevertheless passed its health check and served the tested endpoints. This message should be investigated before relying on Gunicorn's control-server functionality.
 
 ## One improvement with more time
 

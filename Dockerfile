@@ -1,12 +1,17 @@
 # Use the official slim Python image to keep the runtime image compact.
 FROM python:3.13-slim
 
-# Keep Python output visible in container logs and avoid writing bytecode files.
+# Give the non-root user a writable home for Gunicorn's control socket, keep
+# Python output visible in container logs, and avoid writing bytecode files.
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    HOME=/home/app
 
 # Place the application and its dependencies under a predictable directory.
 WORKDIR /app
+
+# Create a writable home before dropping privileges.
+RUN mkdir -p /home/app && chown 10001:10001 /home/app
 
 # Install dependencies before copying source so Docker can cache this layer.
 COPY requirements.txt .
